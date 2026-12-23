@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Belated Birthday, Dad</title>
+  <!-- Load Inter font for clean, legible typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS for responsive layout & utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Theme tokens & custom 3D flip / gold-and-black luxury polish */
+    :root {
+      --bg-1: #050506;
+      --bg-2: #14120e;
+      --card-bg: #0a0a0c;
+      --gold-dark: #8c6a1f;
+      --gold: #d4af37;
+      --gold-bright: #f5d77f;
+      --gold-soft: #fff3c4;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(245, 215, 127, 0.16), transparent 44%),
+        radial-gradient(circle at 80% 85%, rgba(140, 106, 31, 0.14), transparent 52%),
+        radial-gradient(circle at top, var(--bg-2), var(--bg-1));
+      color: #fff8e7;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Full-screen confetti layer that never blocks taps */
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* 3D Perspective Container */
+    .scene {
+      width: 100%;
+      max-width: 440px;
+      perspective: 1350px;
+    }
+
+    .card {
+      width: 100%;
+      min-height: 560px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .card.is-open {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 215, 127, 0.16), transparent 55%),
+        linear-gradient(165deg, #1a150b 0%, var(--card-bg) 52%, #050506 100%);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      box-shadow:
+        0 30px 75px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(140, 106, 31, 0.35),
+        inset 0 0 0 1px rgba(255, 243, 196, 0.16);
+    }
+
+    /* Embossed 24k gold filigree inner frame + corner accents */
+    .face::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border-radius: 18px;
+      border: 1px solid rgba(245, 215, 127, 0.34);
+      box-shadow: inset 0 0 24px rgba(212, 175, 55, 0.08);
+      pointer-events: none;
+    }
+
+    .face::after {
+      content: "✦";
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      font-size: 11px;
+      color: rgba(245, 215, 127, 0.65);
+      text-shadow:
+        calc(100% - 44px) 0 0 rgba(245, 215, 127, 0.65),
+        0 calc(100% - 36px) 0 rgba(245, 215, 127, 0.65),
+        calc(100% - 44px) calc(100% - 36px) 0 rgba(245, 215, 127, 0.65);
+      pointer-events: none;
+    }
+
+    .face.back {
+      transform: rotateY(180deg);
+    }
+
+    .crest {
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 243, 196, 0.32), rgba(212, 175, 55, 0.14) 55%, rgba(5, 5, 6, 0.92) 100%);
+      border: 1px solid rgba(245, 215, 127, 0.7);
+      box-shadow:
+        0 0 42px rgba(212, 175, 55, 0.28),
+        inset 0 0 16px rgba(255, 243, 196, 0.22);
+    }
+
+    .gold-foil-btn {
+      background: linear-gradient(135deg, #fff3c4 0%, #f5d77f 38%, #d4af37 76%, #8c6a1f 100%);
+      color: #050506;
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.28);
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.65; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .tap-hint {
+      animation: pulseHint 2.2s infinite;
+    }
+
+    /* Smooth drawer transition */
+    .inspector-drawer {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-dvh">
+  <!-- Canvas Confetti Engine -->
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <!-- Top Bar -->
+  <header class="relative z-20 w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex h-8 px-2.5 items-center justify-center rounded-xl bg-[#d4af37]/15 border border-[#f5d77f]/45 text-[#fff3c4] text-xs font-semibold tracking-wide">
+        Dec 22
+      </span>
+      <span class="text-xs sm:text-sm font-medium text-[#f5d77f] tracking-wide">Belated Tribute Studio</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="tuneToggleBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold bg-[#14120e] hover:bg-[#1f1b13] border border-[#d4af37]/45 text-[#fff3c4] transition active:scale-95"
+        aria-pressed="false"
+      >
+        <span id="tuneIcon">🎵</span>
+        <span id="tuneLabel">Play Tune</span>
+      </button>
+
+      <button
+        id="inspectorOpenBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold bg-[#d4af37]/15 hover:bg-[#d4af37]/25 border border-[#f5d77f]/55 text-[#fff3c4] transition active:scale-95"
+      >
+        <span>&lt;/&gt;</span>
+        <span>Code Inspector</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="relative z-20 flex-1 flex flex-col items-center justify-center px-4 py-6 gap-5">
+    <div class="scene">
+      <div
+        class="card"
+        id="card"
+        role="button"
+        tabindex="0"
+        aria-label="Tap to open belated birthday card for Dad"
+      >
+        <!-- Front Face -->
+        <section class="face front px-7 py-9 sm:px-9 sm:py-10 flex flex-col justify-between items-center text-center">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-[#fff3c4] bg-[#d4af37]/15 border border-[#f5d77f]/45 px-4 py-1.5 rounded-full font-semibold">
+            Belated • Dec 22
+          </span>
+
+          <div class="crest w-24 h-24 sm:w-28 sm:h-28 rounded-full grid place-items-center text-5xl" aria-hidden="true">
+            👑
+          </div>
+
+          <div class="space-y-3">
+            <p class="text-[11px] uppercase tracking-[0.24em] text-[#d4af37] font-semibold">
+              A Tribute of Honor
+            </p>
+            <h1 class="font-serif text-4xl sm:text-[42px] font-bold tracking-tight text-[#fff3c4] leading-[1.08]">
+              Happy Birthday, Dad
+            </h1>
+            <p class="text-sm sm:text-[15px] text-[#f5ebd6]/90 leading-relaxed max-w-[31ch] mx-auto">
+              A day late, never for a moment forgotten. Thank you for every quiet sacrifice, steady hand, and lesson in grace.
+            </p>
+          </div>
+
+          <span class="tap-hint text-xs sm:text-sm font-semibold tracking-wide text-[#f5d77f]">
+            Tap card to open
+          </span>
+        </section>
+
+        <!-- Back Face (Luxury Tribute + Optional Edit Note Mode) -->
+        <section class="face back px-6 py-8 sm:px-8 sm:py-9 flex flex-col justify-between items-center text-center gap-4">
+          <div class="w-full flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-[0.18em] text-[#fff3c4] bg-[#d4af37]/15 border border-[#f5d77f]/45 px-3.5 py-1 rounded-full font-semibold">
+              For You
+            </span>
+            <button
+              id="editNoteBtn"
+              type="button"
+              aria-pressed="false"
+              class="rounded-full px-3 py-1 text-[11px] font-semibold text-[#fff3c4] bg-[#14120e] hover:bg-[#221d14] border border-[#d4af37]/45 transition active:scale-95"
+            >
+              Edit Note
+            </button>
+          </div>
+
+          <div class="w-full space-y-3.5 my-auto">
+            <p
+              id="dadMessage"
+              contenteditable="false"
+              spellcheck="true"
+              class="w-full rounded-2xl px-4 py-3 text-sm sm:text-[15px] leading-[1.75] text-[#fff8e7] transition"
+            >
+              Your quiet leadership, strength, and wisdom have shaped my life in ways words can barely hold. Even a day after December 22, my gratitude for you stands tall. May this new year bring you enduring health, deep peace, and every open door you deserve.
+            </p>
+
+            <p
+              id="signature"
+              contenteditable="false"
+              spellcheck="false"
+              class="font-serif italic text-xl sm:text-2xl text-[#f5d77f] tracking-wide px-3 py-1 rounded-xl transition"
+            >
+              — With deepest respect &amp; love, always
+            </p>
+            <p
+              id="handleMark"
+              class="text-[11px] uppercase tracking-[0.22em] text-[#d4af37] font-semibold"
+            >
+              @lambastudio.ng
+            </p>
+          </div>
+
+          <div class="w-full flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              id="celebrateBtn"
+              type="button"
+              class="gold-foil-btn rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold hover:brightness-105 active:scale-95 transition"
+            >
+              Celebrate Again
+            </button>
+            <button
+              id="copyCardTextBtn"
+              type="button"
+              class="rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#fff3c4] bg-[#d4af37]/15 hover:bg-[#d4af37]/25 border border-[#f5d77f]/45 active:scale-95 transition"
+            >
+              Copy Note
+            </button>
+            <button
+              id="flipBackBtn"
+              type="button"
+              class="rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#f5ebd6] bg-[#14120e] hover:bg-[#221d14] border border-[#d4af37]/35 active:scale-95 transition"
+            >
+              Front
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Subtle Status / Toast Banner (replaces alert()) -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="opacity-0 pointer-events-none transition-opacity duration-200 rounded-xl px-4 py-2 text-xs sm:text-sm font-medium bg-[#0a0a0c]/95 border border-[#d4af37]/60 text-[#fff3c4] shadow-xl"
+    >
+      Copied snippet!
+    </div>
+  </main>
+
+  <footer class="relative z-20 w-full max-w-5xl mx-auto px-4 pb-4 pt-1 flex flex-wrap items-center justify-center sm:justify-between gap-2 text-[11px] text-[#b9a779]">
+    <span>Crafted with care for Dad • Belated Dec 22</span>
+    <span class="text-[#f5d77f] font-semibold tracking-wide">@lambastudio.ng</span>
+  </footer>
+
+  <!-- Live Code Inspector Drawer -->
+  <div
+    id="inspectorBackdrop"
+    class="fixed inset-0 z-40 bg-black/75 backdrop-blur-xs opacity-0 pointer-events-none transition-opacity duration-200"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="inspectorDrawer"
+    aria-label="Live Code Inspector"
+    class="inspector-drawer fixed top-0 right-0 z-50 h-full w-full max-w-xl bg-[#050506] border-l border-[#d4af37]/45 shadow-2xl flex flex-col translate-x-full"
+  >
+    <div class="px-4 py-3.5 border-b border-[#d4af37]/25 flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm sm:text-base font-bold text-[#fff3c4]">Code Inspector</h2>
+        <p class="text-xs text-[#b9a779]">How this card is built — copy any section</p>
+      </div>
+      <button
+        id="inspectorCloseBtn"
+        type="button"
+        class="rounded-xl px-3 py-1.5 text-xs font-semibold bg-[#14120e] hover:bg-[#221d14] border border-[#d4af37]/40 text-[#fff3c4] transition"
+      >
+        Close
+      </button>
+    </div>
+
+    <!-- Section Tabs -->
+    <div class="px-4 py-2.5 border-b border-[#d4af37]/25 flex items-center gap-1.5 overflow-x-auto" role="tablist">
+      <button data-tab="theme" role="tab" aria-selected="true" class="tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold gold-foil-btn transition">
+        Theme
+      </button>
+      <button data-tab="flip" role="tab" aria-selected="false" class="tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold bg-[#14120e] text-[#f5d77f] border border-[#d4af37]/30 hover:bg-[#221d14] transition">
+        3D Flip
+      </button>
+      <button data-tab="confetti" role="tab" aria-selected="false" class="tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold bg-[#14120e] text-[#f5d77f] border border-[#d4af37]/30 hover:bg-[#221d14] transition">
+        Confetti Engine
+      </button>
+      <button data-tab="controls" role="tab" aria-selected="false" class="tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold bg-[#14120e] text-[#f5d77f] border border-[#d4af37]/30 hover:bg-[#221d14] transition">
+        Controls &amp; Audio
+      </button>
+    </div>
+
+    <!-- Code Body -->
+    <div class="flex-1 p-4 overflow-y-auto flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <span id="snippetSummary" class="text-xs text-[#e6d6ab]">
+          Obsidian &amp; 24k gold palette with responsive viewport height.
+        </span>
+        <button
+          id="copySnippetBtn"
+          type="button"
+          class="shrink-0 rounded-lg px-3 py-1.5 text-xs font-bold bg-[#d4af37]/20 hover:bg-[#d4af37]/30 border border-[#f5d77f]/55 text-[#fff3c4] transition active:scale-95"
+        >
+          Copy Snippet
+        </button>
+      </div>
+
+      <pre class="flex-1 rounded-2xl bg-[#0a0a0c] border border-[#d4af37]/30 p-4 overflow-x-auto text-xs leading-relaxed text-[#f5d77f] font-mono"><code id="snippetCode"></code></pre>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * Interactive Belated Birthday Card Script
+     * Includes:
+     * 1. Canvas Confetti Engine (auto-resizing, battery-friendly rAF loop)
+     * 2. 3D Card Flip & Keyboard/Touch Accessibility
+     * 3. Web Audio API "Happy Birthday" Melody Synthesizer
+     * 4. Live Code Inspector Drawer with Copyable Snippets
+     */
+    (function () {
+      const card = document.getElementById("card");
+      const celebrateBtn = document.getElementById("celebrateBtn");
+      const flipBackBtn = document.getElementById("flipBackBtn");
+      const editNoteBtn = document.getElementById("editNoteBtn");
+      const copyCardTextBtn = document.getElementById("copyCardTextBtn");
+      const dadMessage = document.getElementById("dadMessage");
+      const signature = document.getElementById("signature");
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+
+      let isEditingNote = false;
+
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.remove("opacity-0", "pointer-events-none");
+        toast.classList.add("opacity-100");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("opacity-100");
+          toast.classList.add("opacity-0", "pointer-events-none");
+        }, 2000);
+      }
+
+      // --- 1. Confetti Engine ---
+      let particles = [];
+      let animId = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function spawnConfetti(count = 95) {
+        const colors = ["#fff3c4", "#f5d77f", "#d4af37", "#b8860b", "#f8f4e8"];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * 140,
+            w: 6 + Math.random() * 7,
+            h: 4 + Math.random() * 6,
+            vx: (Math.random() - 0.5) * 2.6,
+            vy: 2 + Math.random() * 3.8,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.16,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1
+          });
+        }
+        if (!animId) runConfetti();
+      }
+
+      function runConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles = particles.filter((p) => p.y < canvas.height + 30 && p.life > 0.02);
+
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          if (p.y > canvas.height * 0.78) p.life *= 0.96;
+
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          animId = requestAnimationFrame(runConfetti);
+        } else {
+          animId = null;
+        }
+      }
+
+      // --- 2. 3D Flip Controls ---
+      function toggleCard() {
+        if (isEditingNote) return;
+        card.classList.toggle("is-open");
+        if (card.classList.contains("is-open")) {
+          spawnConfetti(110);
+        }
+      }
+
+      card.addEventListener("click", (e) => {
+        // Allow editing text or clicking buttons on the back face without flipping unintentionally
+        if (e.target.closest("button") || e.target.closest('[contenteditable="true"]')) return;
+        toggleCard();
+      });
+
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          if (document.activeElement && document.activeElement.isContentEditable) return;
+          e.preventDefault();
+          toggleCard();
+        }
+      });
+
+      function setEditMode(enable) {
+        isEditingNote = enable;
+        [dadMessage, signature].forEach((el) => {
+          el.contentEditable = enable ? "true" : "false";
+          el.classList.toggle("bg-[#d4af37]/10", enable);
+          el.classList.toggle("ring-1", enable);
+          el.classList.toggle("ring-[#f5d77f]/65", enable);
+        });
+        editNoteBtn.setAttribute("aria-pressed", String(enable));
+        editNoteBtn.textContent = enable ? "Done" : "Edit Note";
+        if (enable) {
+          dadMessage.focus();
+          showToast("Editing enabled — tap Done when finished.");
+        } else {
+          showToast("Tribute saved for this session.");
+        }
+      }
+
+      editNoteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setEditMode(!isEditingNote);
+      });
+
+      copyCardTextBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const combined = `${dadMessage.innerText.trim()}\n\n${signature.innerText.trim()}\n@lambastudio.ng`;
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = combined;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Copied tribute note!");
+        } catch (err) {
+          showToast("Copy failed — select text manually.");
+        }
+      });
+
+      celebrateBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        spawnConfetti(130);
+      });
+
+      flipBackBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isEditingNote) setEditMode(false);
+        card.classList.remove("is-open");
+      });
+
+      // --- 3. Web Audio API Birthday Tune ---
+      const tuneToggleBtn = document.getElementById("tuneToggleBtn");
+      const tuneIcon = document.getElementById("tuneIcon");
+      const tuneLabel = document.getElementById("tuneLabel");
+
+      let audioCtx = null;
+      let tuneTimer = null;
+      let isPlayingTune = false;
+
+      // Frequencies (Hz) for "Happy Birthday" first phrase
+      const melody = [
+        { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.2 }, { f: 293.66, d: 0.55 },
+        { f: 261.63, d: 0.55 }, { f: 349.23, d: 0.55 }, { f: 329.63, d: 1.0 },
+        { f: 261.63, d: 0.35 }, { f: 261.63, d: 0.2 }, { f: 293.66, d: 0.55 },
+        { f: 261.63, d: 0.55 }, { f: 392.00, d: 0.55 }, { f: 349.23, d: 1.0 }
+      ];
+
+      function stopTune() {
+        isPlayingTune = false;
+        clearTimeout(tuneTimer);
+        tuneToggleBtn.setAttribute("aria-pressed", "false");
+        tuneIcon.textContent = "🎵";
+        tuneLabel.textContent = "Play Tune";
+      }
+
+      function playTune() {
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) {
+            showToast("Web Audio not supported on this browser.");
+            return;
+          }
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          isPlayingTune = true;
+          tuneToggleBtn.setAttribute("aria-pressed", "true");
+          tuneIcon.textContent = "⏹️";
+          tuneLabel.textContent = "Stop Tune";
+
+          let timeCursor = audioCtx.currentTime + 0.05;
+          let totalDuration = 0;
+
+          melody.forEach((note) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(note.f, timeCursor);
+
+            gain.gain.setValueAtTime(0.001, timeCursor);
+            gain.gain.exponentialRampToValueAtTime(0.14, timeCursor + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, timeCursor + note.d * 0.92);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(timeCursor);
+            osc.stop(timeCursor + note.d);
+
+            timeCursor += note.d;
+            totalDuration += note.d;
+          });
+
+          tuneTimer = setTimeout(stopTune, totalDuration * 1000 + 150);
+        } catch (err) {
+          stopTune();
+          showToast("Could not start audio playback.");
+        }
+      }
+
+      tuneToggleBtn.addEventListener("click", () => {
+        if (isPlayingTune) stopTune();
+        else playTune();
+      });
+
+      // --- 4. Live Code Inspector Drawer ---
+      const inspectorOpenBtn = document.getElementById("inspectorOpenBtn");
+      const inspectorCloseBtn = document.getElementById("inspectorCloseBtn");
+      const inspectorBackdrop = document.getElementById("inspectorBackdrop");
+      const inspectorDrawer = document.getElementById("inspectorDrawer");
+      const tabBtns = Array.from(document.querySelectorAll(".tab-btn"));
+      const snippetSummary = document.getElementById("snippetSummary");
+      const snippetCode = document.getElementById("snippetCode");
+      const copySnippetBtn = document.getElementById("copySnippetBtn");
+
+      const snippets = {
+        theme: {
+          summary: "Obsidian & 24k gold palette with responsive viewport height.",
+          code: `:root {
+  --bg-1: #050506;
+  --bg-2: #14120e;
+  --card-bg: #0a0a0c;
+  --gold-dark: #8c6a1f;
+  --gold: #d4af37;
+  --gold-bright: #f5d77f;
+  --gold-soft: #fff3c4;
+}
+
+body {
+  min-height: 100dvh;
+  background: radial-gradient(circle at top, var(--bg-2), var(--bg-1));
+}`
+        },
+        flip: {
+          summary: "3D perspective card that rotates on tap using backface-visibility.",
+          code: `.scene { perspective: 1250px; }
+
+.card {
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card.is-open { transform: rotateY(180deg); }
+
+.face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.face.back { transform: rotateY(180deg); }`
+        },
+        confetti: {
+          summary: "Lightweight rAF canvas loop that cleans itself up once empty.",
+          code: `function runConfetti() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles = particles.filter((p) => p.y < canvas.height + 30 && p.life > 0.02);
+
+  for (const p of particles) {
+    p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+    if (p.y > canvas.height * 0.78) p.life *= 0.96;
+    ctx.save();
+    ctx.globalAlpha = p.life;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+    ctx.restore();
+  }
+
+  animId = particles.length ? requestAnimationFrame(runConfetti) : null;
+}`
+        },
+        controls: {
+          summary: "Card flip trigger plus zero-dependency Web Audio melody.",
+          code: `card.addEventListener("click", (e) => {
+  if (e.target.closest("button") || e.target.closest('[contenteditable="true"]')) return;
+  card.classList.toggle("is-open");
+  if (card.classList.contains("is-open")) spawnConfetti(110);
+});
+
+// Synthesize notes with AudioContext + triangle OscillatorNode
+const osc = audioCtx.createOscillator();
+osc.type = "triangle";
+osc.frequency.setValueAtTime(note.f, timeCursor);`
+        }
+      };
+
+      let activeTab = "theme";
+
+      function setInspectorTab(tabKey) {
+        activeTab = tabKey;
+        const entry = snippets[tabKey] || snippets.theme;
+        snippetSummary.textContent = entry.summary;
+        snippetCode.textContent = entry.code;
+
+        tabBtns.forEach((btn) => {
+          const selected = btn.dataset.tab === tabKey;
+          btn.setAttribute("aria-selected", String(selected));
+          btn.className = selected
+            ? "tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold gold-foil-btn transition"
+            : "tab-btn shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold bg-[#14120e] text-[#f5d77f] border border-[#d4af37]/30 hover:bg-[#221d14] transition";
+        });
+      }
+
+      function openInspector() {
+        inspectorBackdrop.classList.remove("opacity-0", "pointer-events-none");
+        inspectorBackdrop.classList.add("opacity-100");
+        inspectorDrawer.classList.remove("translate-x-full");
+      }
+
+      function closeInspector() {
+        inspectorDrawer.classList.add("translate-x-full");
+        inspectorBackdrop.classList.remove("opacity-100");
+        inspectorBackdrop.classList.add("opacity-0", "pointer-events-none");
+      }
+
+      inspectorOpenBtn.addEventListener("click", openInspector);
+      inspectorCloseBtn.addEventListener("click", closeInspector);
+      inspectorBackdrop.addEventListener("click", closeInspector);
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => setInspectorTab(btn.dataset.tab));
+      });
+
+      copySnippetBtn.addEventListener("click", () => {
+        const text = snippetCode.textContent || "";
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(`Copied "${activeTab}" snippet!`);
+        } catch (err) {
+          showToast("Copy failed — select code manually.");
+        }
+      });
+
+      // Initialize
+      setInspectorTab("theme");
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+    })();
+  </script>
+</body>
+</html>
